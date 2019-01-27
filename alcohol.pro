@@ -2,7 +2,7 @@ TEMPLATE = app
 TARGET = alcohol
 
 QT += qml quick core
-CONFIG += c++14
+CONFIG += c++14 qzxing_multimedia
 
 # The following define makes your compiler emit warnings if you use
 # any feature of Qt which as been marked deprecated (the exact warnings
@@ -15,13 +15,17 @@ DEFINES += QT_DEPRECATED_WARNINGS
 # You can also select to disable deprecated APIs only up to a certain version of Qt.
 #DEFINES += QT_DISABLE_DEPRECATED_BEFORE=0x060000    # disables all the APIs deprecated before Qt 6.0.0
 
+DEFINES += QZXING_QML
+
 VPATH += src
 INCLUDEPATH += src
 
 HEADERS += \
+    src/FrameAnalyzer.h
 
 SOURCES += \
-        main.cpp
+        main.cpp \
+    src/FrameAnalyzer.cpp
 
 lupdate_only {    
     SOURCES += qml/*.qml
@@ -39,3 +43,5 @@ QML_DESIGNER_IMPORT_PATH =
 qnx: target.path = /tmp/$${TARGET}/bin
 else: unix:!android: target.path = /opt/$${TARGET}/bin
 !isEmpty(target.path): INSTALLS += target
+
+include(../qzxing/src/QZXing.pri)
