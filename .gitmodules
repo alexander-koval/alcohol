@@ -1,0 +1,3 @@
+[submodule "modules/qzxing"]
+	path = modules/qzxing
+	url = https://github.com/ftylitak/qzxing.git
