@@ -45,3 +45,4 @@ else: unix:!android: target.path = /opt/$${TARGET}/bin
 !isEmpty(target.path): INSTALLS += target
 
 include(modules/qzxing/src/QZXing.pri)
+include(modules/statusbar/src/statusbar.pri)

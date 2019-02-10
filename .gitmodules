@@ -1,3 +1,6 @@
 [submodule "modules/qzxing"]
 	path = modules/qzxing
 	url = https://github.com/ftylitak/qzxing.git
+[submodule "modules/statusbar"]
+	path = modules/statusbar
+	url = https://github.com/ekke/statusbar.git

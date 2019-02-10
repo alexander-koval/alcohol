@@ -38,6 +38,7 @@ Page {
 
     VideoOutput {
         source: camera
+        fillMode: VideoOutput.Stretch
         autoOrientation: true
         anchors.fill: parent
         focus: visible
