@@ -1,7 +1,6 @@
 #include "FrameAnalyzer.h"
 #include <QCamera>
 #include <QVideoFrame>
-#include <QZXing>
 #include <QFuture>
 #include <QtConcurrent/QtConcurrent>
 
@@ -10,45 +9,32 @@ namespace {
 }
 
 FrameDecoder::FrameDecoder(QVideoFrame &&frame)
-    : QObject()
+    : Base()
     , QRunnable()
-    , m_decoder(new QZXing())
     , m_frame(std::move(frame)) {
-    connect(m_decoder, &QZXing::tagFound, this, &FrameDecoder::onTagFound);
-    connect(m_decoder, &QZXing::decodingFinished, this, &FrameDecoder::onDecodingFinished);
+
 }
 
 FrameDecoder::~FrameDecoder() {
-    qWarning() << "DELETE";
-    delete m_decoder;
+
 }
 
 void FrameDecoder::run() {
         qDebug() << "DECODE";
         if (m_frame.map(QAbstractVideoBuffer::ReadOnly)) {
-            connect(m_decoder, &QZXing::tagFound, this, &FrameDecoder::onTagFound);
             QVideoFrame::PixelFormat format = m_frame.pixelFormat();
             if (format == QVideoFrame::Format_YUV420P ||
                     format == QVideoFrame::Format_NV12 ||
                     format == QVideoFrame::Format_NV21) {
                 QImage image(m_frame.bits(), m_frame.width(), m_frame.height(), m_frame.bytesPerLine(), QImage::Format_Grayscale8);
-                m_decoder->decodeImage(image);
+                this->decodeImage(image);
             } else if (format == QVideoFrame::Format_BGR32) {
                 QImage tmp(m_frame.bits(), m_frame.width(), m_frame.height(), m_frame.bytesPerLine(), QImage::Format_ARGB32);
                 QImage image(tmp.convertToFormat(QImage::Format_Grayscale8));
-                m_decoder->decodeImage(image);
+                this->decodeImage(image);
             }
             m_frame.unmap();
         }
-}
-
-void FrameDecoder::onTagFound(QString tag)
-{
-    qWarning() << tag;
-}
-
-void FrameDecoder::onDecodingFinished(bool success) {
-    emit decodingFinished();
 }
 
 FrameAnalyzer::FrameAnalyzer()
@@ -82,10 +68,7 @@ void FrameAnalyzer::processFrame(QVideoFrame frame) {
     if (m_timer.hasExpired(timeout) && currTreads < maxThreads) {
         qDebug() << "FRAME PROCESSING " << frame.isValid();
         FrameDecoder* decoder = new FrameDecoder(std::move(frame));
-//        connect(decoder, &FrameDecoder::decodingFinished, decoder, &QObject::deleteLater);
         QThreadPool::globalInstance()->start(decoder);
-//        QFutureWatcher<void> watcher;
-//        QFuture<void> future = QtConcurrent::run(this, &FrameAnalyzer::decode, frame);
         m_timer.restart();
     }
 

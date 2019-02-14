@@ -6,11 +6,11 @@
 #include <QElapsedTimer>
 #include <QAbstractVideoSurface>
 #include <QRunnable>
+#include <QZXing>
 
-class QZXing;
-
-class FrameDecoder : public QObject, public QRunnable {
+class FrameDecoder : public QZXing, public QRunnable {
 Q_OBJECT
+using Base = QZXing;
 public:
     FrameDecoder(QVideoFrame&& frame);
 
@@ -18,16 +18,7 @@ public:
 
     void run() override;
 
-public slots:
-    void onTagFound(QString tag);
-
-    void onDecodingFinished(bool success);
-
-signals:
-    void decodingFinished();
-
 private:
-    QZXing* m_decoder;
     QVideoFrame m_frame;
 };
 

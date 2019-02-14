@@ -55,14 +55,18 @@ Page {
 
     QZXing {
         id: decoder
-//        onTagFound {
+        onTagFound {
 
-//        }
+        }
     }
 
     FrameAnalyzer {
         id: analyzer
         source: camera
+
+        onTagFound {
+
+        }
     }
 
 //    Timer {
