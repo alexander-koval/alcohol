@@ -2,7 +2,7 @@ import QtQuick 2.11
 import QtQuick.Controls 2.4
 import QtQuick.Controls.Material 2.3
 import StatusBar 0.1
-
+import "controls" as Controls
 
 ApplicationWindow {
     id: window
@@ -61,6 +61,7 @@ ApplicationWindow {
                 width: parent.width
                 onClicked: {
                     stackView.push("Page2Form.qml")
+                    snackBar.open("Test text", "Good")
                     drawer.close()
                 }
             }
@@ -71,5 +72,10 @@ ApplicationWindow {
         id: stackView
         initialItem: "HomeForm.qml"
         anchors.fill: parent
+    }
+
+    Controls.SnackBar {
+        id: snackBar
+        duration: 5000
     }
 }

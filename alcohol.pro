@@ -28,7 +28,8 @@ SOURCES += \
     src/FrameAnalyzer.cpp
 
 lupdate_only {    
-    SOURCES += qml/*.qml
+    SOURCES += qml/*.qml \
+            qml/controls/*.qml
 }
 
 RESOURCES += qml.qrc
@@ -46,3 +47,6 @@ else: unix:!android: target.path = /opt/$${TARGET}/bin
 
 include(modules/qzxing/src/QZXing.pri)
 include(modules/statusbar/src/statusbar.pri)
+
+DISTFILES += \
+    qml/controls/SnackBar.qml
