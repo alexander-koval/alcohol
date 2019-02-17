@@ -1,5 +1,4 @@
 #include "FrameAnalyzer.h"
-#include <QCamera>
 #include <QVideoFrame>
 #include <QFuture>
 #include <QtConcurrent/QtConcurrent>
@@ -20,7 +19,7 @@ FrameDecoder::~FrameDecoder() {
 }
 
 void FrameDecoder::run() {
-        qDebug() << "DECODE";
+//        qDebug() << "DECODE";
         if (m_frame.map(QAbstractVideoBuffer::ReadOnly)) {
             QVideoFrame::PixelFormat format = m_frame.pixelFormat();
             if (format == QVideoFrame::Format_YUV420P ||
@@ -41,7 +40,8 @@ FrameAnalyzer::FrameAnalyzer()
     : Base()
     , m_source()
     , m_probe()
-    , m_timer() {
+    , m_status(QCamera::LockStatus::Unlocked)
+    , m_reason(QCamera::LockChangeReason::LockLost) {
 
 }
 
@@ -52,9 +52,11 @@ QObject *FrameAnalyzer::source() const {
 void FrameAnalyzer::setSource(QObject *source) {
     m_source = source;
     QCamera *camera = qvariant_cast<QCamera*>(source->property("mediaObject"));
+    connect(camera, qOverload<QCamera::LockStatus, QCamera::LockChangeReason>(&QCamera::lockStatusChanged),
+            this, &FrameAnalyzer::onLockStatusChanges);
     if (m_probe.setSource(camera)) {
         connect(&m_probe, &QVideoProbe::videoFrameProbed, this, &FrameAnalyzer::processFrame);
-        m_timer.start();
+        camera->searchAndLock();
     } else {
         qDebug() << "Couln't set camera to C++ backend";
     }
@@ -62,14 +64,46 @@ void FrameAnalyzer::setSource(QObject *source) {
 
 void FrameAnalyzer::processFrame(QVideoFrame frame) {
     if (!frame.isValid()) return;
+    QCamera *camera = qvariant_cast<QCamera*>(m_source->property("mediaObject"));
     int maxThreads = QThreadPool::globalInstance()->maxThreadCount();
     int currTreads = QThreadPool::globalInstance()->activeThreadCount();
-    qDebug() << currTreads << " " << maxThreads;
-    if (m_timer.hasExpired(timeout) && currTreads < maxThreads) {
-        qDebug() << "FRAME PROCESSING " << frame.isValid();
+//    qDebug() << currTreads << " " << maxThreads;
+    if (m_status != QCamera::LockStatus::Locked &&
+            m_reason != QCamera::LockChangeReason::LockAcquired &&
+            currTreads < maxThreads) {
+//        qDebug() << "FRAME PROCESSING " << frame.isValid();
         FrameDecoder* decoder = new FrameDecoder(std::move(frame));
+//        connect(decoder, &QZXing::tagFound, this, &FrameAnalyzer::onTagFound);
+        connect(decoder, qOverload<const QString&, const QString&, const QString&, const QRectF&>(&QZXing::tagFoundAdvanced),
+                this, &FrameAnalyzer::onTagFoundAdvanced);
+        connect(decoder, &QZXing::decodingFinished, this, &FrameAnalyzer::onDecodingFinished);
+//        connect(decoder, static_cast<void (QZXing::*) (const QString&, const QString&, const QString&, const QRectF&)>(&QZXing::tagFoundAdvanced),
+//                this, &FrameAnalyzer::onTagFoundAdvanced);
+//        connect(decoder, SIGNAL(tagFoundAdvanced(const QString&, const QString&, const QString&, const QRect&)),
+//                this, SLOT(onTagFoundAdvanced(const QString&, const QString&, const QString&, const QRect&)));
         QThreadPool::globalInstance()->start(decoder);
-        m_timer.restart();
+//        m_timer.restart();
     }
 
+}
+
+void FrameAnalyzer::onLockStatusChanges(QCamera::LockStatus status, QCamera::LockChangeReason reason) {
+    m_status = status;
+    m_reason = reason;
+}
+
+void FrameAnalyzer::onTagFound(const QString &tag) {
+//    qWarning() << tag;
+}
+
+void FrameAnalyzer::onTagFoundAdvanced(const QString& tag, const QString &format, const QString &charSet, const QRectF &rect) {
+    qWarning() << tag << " " << format << " " << charSet;
+}
+
+void FrameAnalyzer::onDecodingFinished(bool success) {
+    qWarning() << "RESULT: " << success;
+    if (!success) {
+        QCamera *camera = qvariant_cast<QCamera*>(m_source->property("mediaObject"));
+        camera->searchAndLock();
+    }
 }

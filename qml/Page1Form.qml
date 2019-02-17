@@ -3,6 +3,7 @@ import QtQuick.Controls 2.4
 import QtMultimedia 5.12
 import QZXing 2.3
 import FrameAnalyzer 1.0
+import BarcodeDecodeFilter 1.0
 
 Page {
 //    anchors.fill: parent
@@ -11,18 +12,21 @@ Page {
     Camera {
         id: camera
 
-        viewfinder.minimumFrameRate: 0
-        viewfinder.maximumFrameRate: 1
+//        imageProcessing.whiteBalanceMode: CameraImageProcessing.WhiteBalanceAuto
 
-        imageProcessing.whiteBalanceMode: CameraImageProcessing.WhiteBalanceAuto
+//        exposure {
+//            exposureCompensation: -1.0
+//            exposureMode:  Camera.ExposureAuto
+//        }
 
-        exposure {
-            exposureCompensation: -1.0
-            exposureMode:  Camera.ExposureAuto
+//        flash.mode: Camera.FlashOff
+        captureMode: Camera.CaptureStillImage
+
+        focus {
+            focusMode: Camera.FocusMacro
+            focusPointMode: Camera.FocusPointCenter
+//            customFocusPoint: Qt.point(0.2, 0.2) // Focus relative to top-left corner
         }
-
-        flash.mode: Camera.FlashOff
-        captureMode: Camera.CaptureVideo
 
         imageCapture {
             onImageCaptured: {
@@ -31,17 +35,57 @@ Page {
             }
         }
 
+        onLockStatusChanged: {
+//            console.log("STATUS", lockStatus);
+//            if (lockStatus == Camera.Unlocked) {
+//                searchAndLock();
+//            }
+        }
+
         Component.onCompleted: {
+            searchAndLock();
+//            console.log("FOCUS_AUTO", camera.focus.isFocusModeSupported(Camera.FocusAuto));
+//            console.log("FOCUS_AREA_FOCUSED", camera.focus.isFocusModeSupported(Camera.FocusAreaFocused));
 //            analyzer.source = camera
         }
     }
 
+    BarcodeDecodeFilter {
+        id: decodeFilter
+        source: camera
+//        onFinished: {
+
+//        }
+    }
+
     VideoOutput {
+        id: viewfinder
         source: camera
         fillMode: VideoOutput.Stretch
         autoOrientation: true
         anchors.fill: parent
-        focus: visible
+        filters: [ decodeFilter ]
+//        focus: visible
+        Repeater {
+              model: camera.focus.focusZones
+
+              Rectangle {
+                  border {
+                      width: 2
+                      color: status == Camera.FocusAreaFocused ? "green" : "white"
+                  }
+                  color: "transparent"
+
+                  // Map from the relative, normalized frame coordinates
+                  property variant mappedRect:
+                      viewfinder.mapNormalizedRectToItem(area);
+
+                  x: mappedRect.x
+                  y: mappedRect.y
+                  width: mappedRect.width
+                  height: mappedRect.height
+              }
+        }
     }
 
     Image {
@@ -49,24 +93,25 @@ Page {
         visible: false
     }
 
-//    CaptureControls {
-
+//    QZXing {
+//        id: decoder
+//        onTagFound: {
+//            console.log("Tag found")
+//        }
+//        onDecodingFinished: {
+//            if (!succeeded) {
+//                camera.searchAndLock()
+//            }
+//        }
 //    }
-
-    QZXing {
-        id: decoder
-        onTagFound {
-
-        }
-    }
 
     FrameAnalyzer {
         id: analyzer
-        source: camera
+//        source: camera
 
-        onTagFound {
+//        onTagFound {
 
-        }
+//        }
     }
 
 //    Timer {

@@ -21,11 +21,15 @@ VPATH += src
 INCLUDEPATH += src
 
 HEADERS += \
-    src/FrameAnalyzer.h
+    src/FrameAnalyzer.h \
+    src/BarcodeDecodeFilter.h \
+    src/BarcodeDecodeRunnable.h
 
 SOURCES += \
         main.cpp \
-    src/FrameAnalyzer.cpp
+    src/FrameAnalyzer.cpp \
+    src/BarcodeDecodeFilter.cpp \
+    src/BarcodeDecodeRunnable.cpp
 
 lupdate_only {    
     SOURCES += qml/*.qml \
