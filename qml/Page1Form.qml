@@ -12,6 +12,11 @@ Page {
     Camera {
         id: camera
 
+        focus {
+            focusMode: CameraFocus.FocusContinuous
+            focusPointMode: CameraFocus.FocusPointAuto
+        }
+
 //        imageProcessing.whiteBalanceMode: CameraImageProcessing.WhiteBalanceAuto
 
 //        exposure {
@@ -20,34 +25,34 @@ Page {
 //        }
 
 //        flash.mode: Camera.FlashOff
-        captureMode: Camera.CaptureStillImage
+//        captureMode: Camera.CaptureStillImage
 
-        focus {
-            focusMode: Camera.FocusMacro
-            focusPointMode: Camera.FocusPointCenter
-//            customFocusPoint: Qt.point(0.2, 0.2) // Focus relative to top-left corner
-        }
+//        focus {
+//            focusMode: Camera.FocusMacro
+//            focusPointMode: Camera.FocusPointCenter
+////            customFocusPoint: Qt.point(0.2, 0.2) // Focus relative to top-left corner
+//        }
 
-        imageCapture {
-            onImageCaptured: {
-                imageToDecode.source = preview
-                decoder.decodeImageQML(imageToDecode)
-            }
-        }
+//        imageCapture {
+//            onImageCaptured: {
+//                imageToDecode.source = preview
+//                decoder.decodeImageQML(imageToDecode)
+//            }
+//        }
 
-        onLockStatusChanged: {
+//        onLockStatusChanged: {
 //            console.log("STATUS", lockStatus);
 //            if (lockStatus == Camera.Unlocked) {
 //                searchAndLock();
 //            }
-        }
+//        }
 
-        Component.onCompleted: {
-            searchAndLock();
+//        Component.onCompleted: {
+//            searchAndLock();
 //            console.log("FOCUS_AUTO", camera.focus.isFocusModeSupported(Camera.FocusAuto));
 //            console.log("FOCUS_AREA_FOCUSED", camera.focus.isFocusModeSupported(Camera.FocusAreaFocused));
 //            analyzer.source = camera
-        }
+//        }
     }
 
     BarcodeDecodeFilter {
@@ -64,27 +69,66 @@ Page {
         fillMode: VideoOutput.Stretch
         autoOrientation: true
         anchors.fill: parent
-        filters: [ decodeFilter ]
+        filters: [ zxingFilter ]
+//        Rectangle {
+//            id: captureZone
+//            border {
+//                width: 2
+//                color: status == Camera.FocusAreaFocused ? "green" : "white"
+//            }
+//            color: "transparent"
+//            width: parent.width * 0.5
+//            height: parent.width * 0.5
+//            anchors.centerIn: parent
+//        }
+
 //        focus: visible
         Repeater {
-              model: camera.focus.focusZones
+            model: camera.focus.focusZones
 
-              Rectangle {
-                  border {
-                      width: 2
-                      color: status == Camera.FocusAreaFocused ? "green" : "white"
-                  }
-                  color: "transparent"
+            Rectangle {
+                border {
+                  width: 2
+                  color: status == Camera.FocusAreaFocused ? "green" : "white"
+                }
+                color: "transparent"
 
-                  // Map from the relative, normalized frame coordinates
-                  property variant mappedRect:
-                      viewfinder.mapNormalizedRectToItem(area);
+                // Map from the relative, normalized frame coordinates
+                //              property variant mappedRect:
+                //                  viewfinder.mapNormalizedRectToItem(area);
 
-                  x: mappedRect.x
-                  y: mappedRect.y
-                  width: mappedRect.width
-                  height: mappedRect.height
-              }
+                //              x: mappedRect.x
+                //              y: mappedRect.y
+                width: parent.width * 0.5
+                height: parent.width * 0.5
+                anchors.centerIn: parent
+            }
+        }
+    }
+
+    QZXingFilter {
+        id: zxingFilter
+        captureRect: {
+            viewfinder.contentRect
+            viewfinder.sourceRect
+            return viewfinder.mapRectToSource(viewfinder.mapNormalizedPointToItem(
+                                                  Qt.rect(0.25, 0.25, 0.5, 0.5)))
+        }
+        decoder {
+            onTagFound: {
+                console.log(tag + " | " + decoder.foundedFormat() + " | " + decoder.charSet());
+            }
+            tryHarder: false
+        }
+
+        property int framesDecoded: 0
+        property real timePerFrameDecode: 0
+
+        onDecodingFinished:
+        {
+           timePerFrameDecode = (decodeTime + framesDecoded * timePerFrameDecode) / (framesDecoded + 1);
+           framesDecoded++;
+           console.log("frame finished: " + succeeded, decodeTime, timePerFrameDecode, framesDecoded);
         }
     }
 
