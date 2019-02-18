@@ -52,7 +52,7 @@ QObject *FrameAnalyzer::source() const {
 void FrameAnalyzer::setSource(QObject *source) {
     m_source = source;
     QCamera *camera = qvariant_cast<QCamera*>(source->property("mediaObject"));
-    connect(camera, qOverload<QCamera::LockStatus, QCamera::LockChangeReason>(&QCamera::lockStatusChanged),
+    connect(camera, QOverload<QCamera::LockStatus, QCamera::LockChangeReason>::of(&QCamera::lockStatusChanged),
             this, &FrameAnalyzer::onLockStatusChanges);
     if (m_probe.setSource(camera)) {
         connect(&m_probe, &QVideoProbe::videoFrameProbed, this, &FrameAnalyzer::processFrame);
@@ -74,7 +74,7 @@ void FrameAnalyzer::processFrame(QVideoFrame frame) {
 //        qDebug() << "FRAME PROCESSING " << frame.isValid();
         FrameDecoder* decoder = new FrameDecoder(std::move(frame));
 //        connect(decoder, &QZXing::tagFound, this, &FrameAnalyzer::onTagFound);
-        connect(decoder, qOverload<const QString&, const QString&, const QString&, const QRectF&>(&QZXing::tagFoundAdvanced),
+        connect(decoder, QOverload<const QString&, const QString&, const QString&, const QRectF&>::of(&QZXing::tagFoundAdvanced),
                 this, &FrameAnalyzer::onTagFoundAdvanced);
         connect(decoder, &QZXing::decodingFinished, this, &FrameAnalyzer::onDecodingFinished);
 //        connect(decoder, static_cast<void (QZXing::*) (const QString&, const QString&, const QString&, const QRectF&)>(&QZXing::tagFoundAdvanced),

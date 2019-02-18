@@ -33,13 +33,6 @@ Page {
 ////            customFocusPoint: Qt.point(0.2, 0.2) // Focus relative to top-left corner
 //        }
 
-//        imageCapture {
-//            onImageCaptured: {
-//                imageToDecode.source = preview
-//                decoder.decodeImageQML(imageToDecode)
-//            }
-//        }
-
 //        onLockStatusChanged: {
 //            console.log("STATUS", lockStatus);
 //            if (lockStatus == Camera.Unlocked) {
@@ -69,7 +62,8 @@ Page {
         fillMode: VideoOutput.Stretch
         autoOrientation: true
         anchors.fill: parent
-        filters: [ zxingFilter ]
+        filters: isCameraReady(camera) && isDecodeReady(camera) ?
+                     [ zxingFilter ] : []
 //        Rectangle {
 //            id: captureZone
 //            border {
@@ -108,6 +102,7 @@ Page {
 
     QZXingFilter {
         id: zxingFilter
+
         captureRect: {
             viewfinder.contentRect
             viewfinder.sourceRect
@@ -115,6 +110,7 @@ Page {
                                                   Qt.rect(0.25, 0.25, 0.5, 0.5)))
         }
         decoder {
+            enabledDecoders: QZXing.DecoderFormat_DATA_MATRIX | QZXing.DecoderFormat_PDF_417 | QZXing.DecoderFormat_QR_CODE
             onTagFound: {
                 console.log(tag + " | " + decoder.foundedFormat() + " | " + decoder.charSet());
             }
@@ -132,23 +128,6 @@ Page {
         }
     }
 
-    Image {
-        id: imageToDecode
-        visible: false
-    }
-
-//    QZXing {
-//        id: decoder
-//        onTagFound: {
-//            console.log("Tag found")
-//        }
-//        onDecodingFinished: {
-//            if (!succeeded) {
-//                camera.searchAndLock()
-//            }
-//        }
-//    }
-
     FrameAnalyzer {
         id: analyzer
 //        source: camera
@@ -158,10 +137,14 @@ Page {
 //        }
     }
 
-//    Timer {
-//        repeat: true
-//        interval: 1000
-//        running: camera.imageCapture.ready
-//        onTriggered: camera.imageCapture.capture()
-//    }
+    function isDecodeReady(camera) {
+        return camera.focus.isFocusModeSupported(
+                    CameraFocus.FocusContinuous) &&
+                camera.focus.isFocusPointModeSupported(
+                    CameraFocus.FocusPointAuto);
+    }
+
+    function isCameraReady(camera) {
+        return camera.availability === Camera.Available;
+    }
 }

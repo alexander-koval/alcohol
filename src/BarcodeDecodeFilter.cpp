@@ -13,9 +13,9 @@ QVideoFilterRunnable *BarcodeDecodeFilter::createFilterRunnable() {
     qDebug() << "RUN";
     QCamera *camera = qvariant_cast<QCamera*>(m_source->property("mediaObject"));
     BarcodeDecodeRunnable* filter = new BarcodeDecodeRunnable(camera->lockStatus());
-    connect(camera, qOverload<QCamera::LockStatus, QCamera::LockChangeReason>(&QCamera::lockStatusChanged),
+    connect(camera, QOverload<QCamera::LockStatus, QCamera::LockChangeReason>::of(&QCamera::lockStatusChanged),
             filter, &BarcodeDecodeRunnable::onLockStatusChanged);
-    connect(filter, qOverload<const QString&, const QString&, const QString&, const QRectF&>(&QZXing::tagFoundAdvanced),
+    connect(filter, QOverload<const QString&, const QString&, const QString&, const QRectF&>::of(&QZXing::tagFoundAdvanced),
             this, &BarcodeDecodeFilter::onTagFoundAdvanced);
     connect(filter, &QZXing::decodingFinished,
             this, &BarcodeDecodeFilter::onDecodingFinished);
