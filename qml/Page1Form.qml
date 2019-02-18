@@ -4,6 +4,7 @@ import QtMultimedia 5.12
 import QZXing 2.3
 import FrameAnalyzer 1.0
 import BarcodeDecodeFilter 1.0
+import QtGraphicalEffects 1.0
 
 Page {
 //    anchors.fill: parent
@@ -59,45 +60,90 @@ Page {
     VideoOutput {
         id: viewfinder
         source: camera
-        fillMode: VideoOutput.Stretch
+        fillMode: VideoOutput.PreserveAspectCrop
         autoOrientation: true
         anchors.fill: parent
         filters: isCameraReady(camera) && isDecodeReady(camera) ?
                      [ zxingFilter ] : []
+        Rectangle {
+            id: captureZone
+            border {
+                width: 2
+                color: "#7FFF0000"
+            }
+            color: "transparent"
+            width: parent.height * 0.5
+            height: parent.height * 0.5
+            anchors.centerIn: parent
+        }
+
+//        focus: visible
+//        Repeater {
+//            model: camera.focus.focusZones
+
+//        }
+
+        Item {
+            anchors.fill: parent
+            Rectangle {
+                id: back
+                color: "#7F000000"
+                anchors.fill: parent
+                visible: false
+            }
+
+            Rectangle {
+                id: mask
+                color: "#FF000000"
+                width: parent.height
+                height: parent.height
+                anchors.centerIn: parent
+                visible: false
+
+            }
+
+            OpacityMask {
+                invert: true
+                anchors.fill: parent
+                source: back
+                maskSource: ShaderEffectSource {
+                    anchors.fill: parent
+                    anchors.centerIn: parent
+                    sourceItem: mask
+
+                    sourceRect: {
+                        return Qt.rect(-(viewfinder.x + viewfinder.width - (viewfinder.height - viewfinder.width)) * 0.5,
+                                       -(viewfinder.y + viewfinder.height) * 0.5,
+                                       viewfinder.width * 2,
+                                       viewfinder.height * 2)
+                    }
+                    visible: false
+                }
+            }
+        }
+
+
 //        Rectangle {
-//            id: captureZone
+//            id: rect
 //            border {
-//                width: 2
-//                color: status == Camera.FocusAreaFocused ? "green" : "white"
+//              width: 2
+//              color: "green"
+////              color: status == Camera.FocusAreaFocused ? "green" : "white"
 //            }
-//            color: "transparent"
+////                color: "green"
+//            smooth: true
+////                color: "transparent"
+
+//            // Map from the relative, normalized frame coordinates
+//            //              property variant mappedRect:
+//            //                  viewfinder.mapNormalizedRectToItem(area);
+
+//            //              x: mappedRect.x
+//            //              y: mappedRect.y
 //            width: parent.width * 0.5
 //            height: parent.width * 0.5
 //            anchors.centerIn: parent
 //        }
-
-//        focus: visible
-        Repeater {
-            model: camera.focus.focusZones
-
-            Rectangle {
-                border {
-                  width: 2
-                  color: status == Camera.FocusAreaFocused ? "green" : "white"
-                }
-                color: "transparent"
-
-                // Map from the relative, normalized frame coordinates
-                //              property variant mappedRect:
-                //                  viewfinder.mapNormalizedRectToItem(area);
-
-                //              x: mappedRect.x
-                //              y: mappedRect.y
-                width: parent.width * 0.5
-                height: parent.width * 0.5
-                anchors.centerIn: parent
-            }
-        }
     }
 
     QZXingFilter {
@@ -105,7 +151,7 @@ Page {
 
         captureRect: {
             viewfinder.contentRect
-            viewfinder.sourceRect
+            viewfinder.sourceRect            
             return viewfinder.mapRectToSource(viewfinder.mapNormalizedPointToItem(
                                                   Qt.rect(0.25, 0.25, 0.5, 0.5)))
         }
