@@ -21,15 +21,24 @@ VPATH += src
 INCLUDEPATH += src
 
 HEADERS += \
+    src/AppContext.h \
     src/FrameAnalyzer.h \
     src/BarcodeDecodeFilter.h \
-    src/BarcodeDecodeRunnable.h
+    src/BarcodeDecodeRunnable.h \
+    src/models/DataManager.h \
+    src/models/Excise.h \
+    src/models/ScanManager.h \
+    src/models/ModelsFwd.h
 
 SOURCES += \
-        main.cpp \
+    src/main.cpp \
     src/FrameAnalyzer.cpp \
     src/BarcodeDecodeFilter.cpp \
-    src/BarcodeDecodeRunnable.cpp
+    src/BarcodeDecodeRunnable.cpp \
+    src/AppContext.cpp \
+    src/models/Excise.cpp \
+    src/models/DataManager.cpp \
+    src/models/ScanManager.cpp
 
 lupdate_only {    
     SOURCES += qml/*.qml \

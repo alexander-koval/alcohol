@@ -4,7 +4,7 @@
 #include <QtConcurrent/QtConcurrent>
 
 namespace {
-    static const qint64 timeout = 1000;
+//    static const qint64 timeout = 1000;
 }
 
 FrameDecoder::FrameDecoder(QVideoFrame &&frame)
@@ -64,7 +64,6 @@ void FrameAnalyzer::setSource(QObject *source) {
 
 void FrameAnalyzer::processFrame(QVideoFrame frame) {
     if (!frame.isValid()) return;
-    QCamera *camera = qvariant_cast<QCamera*>(m_source->property("mediaObject"));
     int maxThreads = QThreadPool::globalInstance()->maxThreadCount();
     int currTreads = QThreadPool::globalInstance()->activeThreadCount();
 //    qDebug() << currTreads << " " << maxThreads;
@@ -93,10 +92,12 @@ void FrameAnalyzer::onLockStatusChanges(QCamera::LockStatus status, QCamera::Loc
 }
 
 void FrameAnalyzer::onTagFound(const QString &tag) {
+    Q_UNUSED(tag);
 //    qWarning() << tag;
 }
 
 void FrameAnalyzer::onTagFoundAdvanced(const QString& tag, const QString &format, const QString &charSet, const QRectF &rect) {
+    Q_UNUSED(rect);
     qWarning() << tag << " " << format << " " << charSet;
 }
 

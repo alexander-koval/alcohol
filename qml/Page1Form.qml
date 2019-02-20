@@ -63,7 +63,7 @@ Page {
         fillMode: VideoOutput.PreserveAspectCrop
         autoOrientation: true
         anchors.fill: parent
-        filters: isCameraReady(camera) && isDecodeReady(camera) ?
+        filters: isCameraReady(camera) ?
                      [ zxingFilter ] : []
         Rectangle {
             id: captureZone
