@@ -10,6 +10,10 @@ Page {
 //    anchors.fill: parent
     title: qsTr("Page 1")
 
+    Connections {
+        target: scanManager
+    }
+
     Camera {
         id: camera
 
@@ -46,14 +50,6 @@ Page {
 //            console.log("FOCUS_AUTO", camera.focus.isFocusModeSupported(Camera.FocusAuto));
 //            console.log("FOCUS_AREA_FOCUSED", camera.focus.isFocusModeSupported(Camera.FocusAreaFocused));
 //            analyzer.source = camera
-//        }
-    }
-
-    BarcodeDecodeFilter {
-        id: decodeFilter
-        source: camera
-//        onFinished: {
-
 //        }
     }
 
@@ -159,6 +155,7 @@ Page {
             enabledDecoders: QZXing.DecoderFormat_DATA_MATRIX | QZXing.DecoderFormat_PDF_417 | QZXing.DecoderFormat_QR_CODE
             onTagFound: {
                 console.log(tag + " | " + decoder.foundedFormat() + " | " + decoder.charSet());
+                scanManager.addTag(tag, decoder.foundedFormat(), decoder.charSet());
             }
             tryHarder: false
         }
