@@ -1,7 +1,7 @@
 TEMPLATE = app
 TARGET = alcohol
 
-QT += qml quick core
+QT += qml quick core network sql
 CONFIG += c++14 qzxing_multimedia
 
 # The following define makes your compiler emit warnings if you use
@@ -28,7 +28,9 @@ HEADERS += \
     src/models/DataManager.h \
     src/models/Excise.h \
     src/models/ScanManager.h \
-    src/models/ModelsFwd.h
+    src/models/ModelsFwd.h \
+    src/network/INetworkAccessManager.h \
+    src/network/NetworkAccessManager.h
 
 SOURCES += \
     src/main.cpp \
@@ -38,7 +40,8 @@ SOURCES += \
     src/AppContext.cpp \
     src/models/Excise.cpp \
     src/models/DataManager.cpp \
-    src/models/ScanManager.cpp
+    src/models/ScanManager.cpp \
+    src/network/NetworkAccessManager.cpp
 
 lupdate_only {    
     SOURCES += qml/*.qml \

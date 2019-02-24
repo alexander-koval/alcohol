@@ -25,6 +25,8 @@ public:
 
     void setQRCode(const QString& value);
 
+    Q_INVOKABLE bool isAllCollected();
+
     Q_INVOKABLE void addTag(const QString& tag, const QString& format, const QString& charSet);
 signals:
     void pdf417Changed(const QString& pdf417);
@@ -32,6 +34,10 @@ signals:
     void dataMatrixChanged(const QString& dataMatrix);
 
     void qrCodeChanged(const QString& qrCode);
+
+    void exciseReady();
+
+    void scanError();
 
 public slots:
 

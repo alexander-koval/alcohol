@@ -61,7 +61,7 @@ ApplicationWindow {
                 width: parent.width
                 onClicked: {
                     stackView.push("Page2Form.qml")
-//                    snackBar.open("Test text dfdfe fsdfs e fsdfsefsd fsefsd sfes fdsfdsefsdfe sdfsefsdfs", "Good")
+                    snackBar.open("Test text dfdfe fsdfs e fsdfsefsd fsefsd sfes fdsfdsefsdfe sdfsefsdfs", "Good")
                     drawer.close()
                 }
             }

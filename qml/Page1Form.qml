@@ -5,6 +5,7 @@ import QZXing 2.3
 import FrameAnalyzer 1.0
 import BarcodeDecodeFilter 1.0
 import QtGraphicalEffects 1.0
+import "controls" as Controls
 
 Page {
 //    anchors.fill: parent
@@ -12,6 +13,26 @@ Page {
 
     Connections {
         target: scanManager
+        onDataMatrixChanged: {
+            snackBar.open("Отсканируйте второй код марки")
+        }
+
+        onPdf417Changed: {
+            snackBar.open("Отсканируйте второй код марки")
+        }
+
+        onQrCodeChanged: {
+            snackBar.open("Это продуктовый чек. Отсканируйте штрих-код акцизной марки")
+        }
+
+        onScanError: {
+            snackBar.open("Это не штрих-код акцизной марки")
+        }
+
+        onExciseReady: {
+            qsTr()
+            snackBar.open("", scanManager.pdf417)
+        }
     }
 
     Camera {
@@ -147,7 +168,7 @@ Page {
 
         captureRect: {
             viewfinder.contentRect
-            viewfinder.sourceRect            
+            viewfinder.sourceRect
             return viewfinder.mapRectToSource(viewfinder.mapNormalizedPointToItem(
                                                   Qt.rect(0.25, 0.25, 0.5, 0.5)))
         }
@@ -178,6 +199,15 @@ Page {
 //        onTagFound {
 
 //        }
+    }
+
+    Controls.SnackBar {
+        id: snackBar
+        duration: 5000
+
+        onClicked: {
+            snackBar.close()
+        }
     }
 
     function isDecodeReady(camera) {
