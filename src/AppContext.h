@@ -3,7 +3,7 @@
 
 #include <QObject>
 #include <QQmlContext>
-#include "models/ModelsFwd.h"
+#include "models/modfwd.h"
 
 
 class AppContext : public QObject {

@@ -2,6 +2,7 @@
 #define NETWORKACCESSMANAGER_H
 
 #include <QObject>
+#include <memory>
 #include "INetworkAccessManager.h"
 
 class NetworkAccessManager : public QObject, public INetworkAccessManager
@@ -15,6 +16,8 @@ public:
     QNetworkReply* get(const QNetworkRequest&) override;
 
     bool isNetworkAccessible() const override;
+private:
+    std::unique_ptr<QNetworkAccessManager> m_manager;
 
 signals:
 

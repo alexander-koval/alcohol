@@ -28,9 +28,12 @@ HEADERS += \
     src/models/DataManager.h \
     src/models/Excise.h \
     src/models/ScanManager.h \
-    src/models/ModelsFwd.h \
     src/network/INetworkAccessManager.h \
-    src/network/NetworkAccessManager.h
+    src/network/NetworkAccessManager.h \
+    src/network/NetworkRequest.h \
+    src/network/INetworkRequest.h \
+    src/models/modfwd.h \
+    src/network/netfwd.h
 
 SOURCES += \
     src/main.cpp \
@@ -41,7 +44,8 @@ SOURCES += \
     src/models/Excise.cpp \
     src/models/DataManager.cpp \
     src/models/ScanManager.cpp \
-    src/network/NetworkAccessManager.cpp
+    src/network/NetworkAccessManager.cpp \
+    src/network/NetworkRequest.cpp
 
 lupdate_only {    
     SOURCES += qml/*.qml \
