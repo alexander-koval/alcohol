@@ -4,7 +4,7 @@
 class QUrl;
 class INetworkRequest {
 public:
-    virtual ~INetworkRequest() = 0;
+    virtual ~INetworkRequest() = default;
     virtual void execute() = 0;
     virtual bool isBusy() const = 0;
     virtual void setUrl(const QUrl& url) = 0;

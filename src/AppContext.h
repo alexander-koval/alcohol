@@ -4,6 +4,7 @@
 #include <QObject>
 #include <QQmlContext>
 #include "models/modfwd.h"
+#include "network/netfwd.h"
 
 
 class AppContext : public QObject {
@@ -17,6 +18,11 @@ public:
 private:
     DataManagerPtr m_dataManager;
     ScanManagerPtr m_scanManager;
+    NetworkAccessManagerPtr m_networkManager;
 };
+
+extern AppContext& context();
+
+extern bool isContextValid();
 
 #endif // APPCONTEXT_H

@@ -1,4 +1,5 @@
 #include "NetworkAccessManager.h"
+#include "NetworkRequest.h"
 
 NetworkAccessManager::NetworkAccessManager(QObject *parent)
     : QObject(parent)
@@ -16,4 +17,9 @@ QNetworkReply *NetworkAccessManager::get(const QNetworkRequest& request) {
 
 bool NetworkAccessManager::isNetworkAccessible() const {
     return m_manager->networkAccessible() == QNetworkAccessManager::Accessible;
+}
+
+bool NetworkAccessManager::request() {
+
+
 }

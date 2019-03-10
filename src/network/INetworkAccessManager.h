@@ -6,7 +6,7 @@
 
 class INetworkAccessManager {
 public:
-    virtual ~INetworkAccessManager() = 0;
+    virtual ~INetworkAccessManager() = default;
 
     virtual QNetworkReply* get(const QNetworkRequest& request) = 0;
 

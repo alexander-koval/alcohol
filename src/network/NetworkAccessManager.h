@@ -16,6 +16,8 @@ public:
     QNetworkReply* get(const QNetworkRequest&) override;
 
     bool isNetworkAccessible() const override;
+
+    Q_INVOKABLE bool request();
 private:
     std::unique_ptr<QNetworkAccessManager> m_manager;
 

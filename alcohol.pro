@@ -33,7 +33,9 @@ HEADERS += \
     src/network/NetworkRequest.h \
     src/network/INetworkRequest.h \
     src/models/modfwd.h \
-    src/network/netfwd.h
+    src/network/netfwd.h \
+    src/network/NetworkManager.h \
+    src/Factory.h
 
 SOURCES += \
     src/main.cpp \
@@ -45,7 +47,8 @@ SOURCES += \
     src/models/DataManager.cpp \
     src/models/ScanManager.cpp \
     src/network/NetworkAccessManager.cpp \
-    src/network/NetworkRequest.cpp
+    src/network/NetworkRequest.cpp \
+    src/network/NetworkManager.cpp
 
 lupdate_only {    
     SOURCES += qml/*.qml \
